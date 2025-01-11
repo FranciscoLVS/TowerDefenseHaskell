@@ -19,9 +19,8 @@ version:            0.0.0.0
 license:            NONE
 
 -- The package author(s).
-author:             Paulo Jorge Fernandes Silva <a109577@alunos.uminho.pt>
+author:             Francisco Luís Veloso Soares <a106882@alunos.uminho.pt>
                     Gonçalo Gomes Gonçalves <a108313@alunos.uminho.pt>
-
 
 category:           Game
 build-type:         Simple
@@ -53,7 +52,8 @@ library
     -- Other library packages from which modules are imported.
     build-depends:
         base ^>=4.17.2.1,
-        random ^>=1.2.1.1
+        random ^>=1.2.1.1,
+        containers
 
     hs-source-dirs:   lib
     default-language: GHC2021
@@ -67,7 +67,8 @@ executable immutable-towers
         Desenhar
         Eventos
         Tempo
-
+        Imagens
+        Common
     -- LANGUAGE extensions used by modules in this package.
     -- other-extensions:
 
@@ -76,7 +77,9 @@ executable immutable-towers
     build-depends:
         base ^>=4.17.2.1,
         gloss ^>=1.13.2.1,
-        immutable-towers
+        JuicyPixels ^>=3.3.8,
+        immutable-towers,
+        containers
 
     hs-source-dirs:   app
 
