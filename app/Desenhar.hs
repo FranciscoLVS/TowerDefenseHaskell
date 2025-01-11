@@ -20,9 +20,9 @@ module Desenhar where
 
 import Graphics.Gloss
 import ImmutableTowers
-
-desenha :: ImmutableTowers -> Picture
-desenha _ = Translate (-450) 0 $ Scale 0.5 0.5 $ Text "Welcome to Immutable Towers!"
+import LI12425
+import Common
+import qualified Imagens as I
 
 -- | Função principal de renderização
 -- Escolhe o modo de renderização baseado no estado do jogo:
