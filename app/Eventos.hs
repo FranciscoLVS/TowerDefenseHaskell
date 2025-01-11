@@ -20,9 +20,10 @@ module Eventos where
 
 import Graphics.Gloss.Interface.Pure.Game
 import ImmutableTowers
-
-reageEventos :: Event -> ImmutableTowers -> ImmutableTowers
-reageEventos _ it = it
+import LI12425
+import Tarefa1 (estaSobreTerreno, estaoSobrepostas)
+import Common
+import Data.Maybe (listToMaybe)
 
 -- | Função principal de processamento de eventos
 -- Recebe um evento e o estado atual do jogo
