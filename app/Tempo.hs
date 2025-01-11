@@ -1,7 +1,44 @@
+{-|
+Módulo      : Tempo
+Descrição   : Sistema de atualização temporal do jogo
+Copyright   : Francisco Luís Veloso Soares <a106882@alunos.uminho.pt>
+              Gonçalo Gomes Gonçalves <a108313@alunos.uminho.pt>
+              
+Este módulo implementa o sistema de atualização temporal do jogo:
+* Atualização do estado do jogo
+* Verificação de condições de vitória/derrota
+* Gestão de mensagens de erro temporárias
+* Controle de estados do jogo
+-}
 module Tempo where
 
+--import LI12425
 import ImmutableTowers
 import LI12425
 
+--import Debug.Trace (trace)
+
+-- | Função principal de atualização temporal
+-- Processa:
+-- * Atualização do estado do jogo
+-- * Verificação de fim de jogo
+-- * Atualização de mensagens de erro
+-- * Transições de estado
 reageTempo :: Tempo -> ImmutableTowers -> ImmutableTowers
-reageTempo _ it = it
+reageTempo t it = case estado it of
+    Jogando -> 
+        let jogoAtual = jogo it
+            jogoAtualizado = atualizaJogo t jogoAtual
+            newState = if terminouJogo jogoAtualizado
+                      then if ganhouJogo jogoAtualizado
+                           then Vitoria
+                           else Derrota
+                      else Jogando
+            newErrorTimer = max 0 (errorTimer it - t)
+            newErrorMessage = if newErrorTimer <= 0 then Nothing else errorMessage it
+        in it { jogo = jogoAtualizado
+             , estado = newState
+             , errorTimer = newErrorTimer
+             , errorMessage = newErrorMessage 
+             }
+    _ -> it
