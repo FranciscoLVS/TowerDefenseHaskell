@@ -15,6 +15,8 @@ module Tempo where
 --import LI12425
 import ImmutableTowers
 import LI12425
+import Tarefa2 (terminouJogo, ganhouJogo)
+import Tarefa3 (atualizaJogo)
 
 --import Debug.Trace (trace)
 

@@ -18,6 +18,7 @@ Principais componentes:
 4. Sistema de ondas
 -}
 module ImmutableTowers where
+import LI12425
 
 -- | Estados possíveis do jogo
 data GameState = Menu | Jogando | Pausa | Vitoria | Derrota
