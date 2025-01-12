@@ -73,14 +73,14 @@ jogoInicial = Jogo {
 -- | Mapa inicial com caminhos de Terra claros
 mapaInicial :: Mapa
 mapaInicial =
-    [ [Relva, Relva, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Terra],
-      [Relva, Relva, Terra, Relva, Relva, Relva, Relva, Relva, Relva, Relva, Relva, Relva],
+    [ [Relva, Relva, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Relva],
+      [Relva, Relva, Terra, Relva, Relva, Relva, Relva, Relva, Relva, Relva, Terra, Relva],
       [Relva, Relva, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Relva],
-      [Relva, Relva, Relva, Relva, Relva, Agua, Agua, Relva, Relva, Terra, Terra, Terra],
+      [Relva, Relva, Terra, Relva, Relva, Agua, Agua, Relva, Relva, Terra, Terra, Terra],
       [Terra, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Terra],
-      [Relva, Relva, Relva, Relva, Relva, Agua, Agua, Relva, Relva, Terra, Terra, Terra],
+      [Relva, Terra, Relva, Relva, Relva, Agua, Agua, Relva, Relva, Terra, Terra, Terra],
       [Relva, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Terra],
-      [Relva, Relva, Relva, Relva, Relva, Relva, Relva, Relva, Relva, Terra, Terra, Terra],
+      [Relva, Terra, Relva, Relva, Relva, Relva, Relva, Relva, Relva, Terra, Terra, Terra],
       [Relva, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Relva]
     ]
 
