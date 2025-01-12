@@ -21,6 +21,7 @@ Principais funcionalidades:
 module Tarefa1 where
 
 import LI12425
+import Auxiliar
 import Data.List (nub)
 
 -- | Função principal que verifica todos os invariantes do jogo
@@ -118,35 +119,16 @@ existeCaminho :: Mapa -> Posicao -> Posicao -> Bool
 existeCaminho mapa inicio fim =
     let (xi, yi) = (floor $ fst inicio, floor $ snd inicio)
         (xf, yf) = (floor $ fst fim, floor $ snd fim)
-        vizinhos (x, y) = filter (posicaoValida mapa) [(x-1,y), (x+1,y), (x,y-1), (x,y+1)]
-        posicaoValida m (x, y) = x >= 0 && y >= 0 && x < length (head m) && y < length m && m !! y !! x == Terra
-        bfs _ [] = False  -- Alterado para underscore já que visitados não é usado neste caso
+        vizinhos (x, y) = filter (posicaoValidaTerra mapa) [(x-1,y), (x+1,y), (x,y-1), (x,y+1)]
+        posicaoValidaTerra m (x, y) = 
+            posicaoValida m (fromIntegral x, fromIntegral y) && 
+            m !! y !! x == Terra
         bfs visitados ((x,y):resto)
             | (x,y) == (xf,yf) = True
             | (x,y) `elem` visitados = bfs visitados resto
             | otherwise = bfs ((x,y):visitados) (resto ++ filter (`notElem` visitados) (vizinhos (x,y)))
+        bfs _ [] = False
     in bfs [] [(xi,yi)]
-
-    
--- | Verifica posicionamento sobre terreno específico
--- Exemplo:
--- >>> estaSobreTerreno (1.5, 1.5) [[Terra, Relva], [Relva, Terra]] Terra
--- True
-estaSobreTerreno :: Posicao -> Mapa -> Terreno -> Bool
-estaSobreTerreno (x,y) mapa terreno =
-    let i = floor y
-        j = floor x
-    in i >= 0 && i < length mapa && 
-       j >= 0 && j < length (head mapa) && 
-       (mapa !! i !! j) == terreno
-       
--- | Verifica sobreposição de posições
--- Duas posições estão sobrepostas se suas coordenadas
--- arredondadas para baixo são iguais
-estaoSobrepostas :: Posicao -> Posicao -> Bool
-estaoSobrepostas (x1,y1) (x2,y2) = 
-    (floor x1 :: Int) == (floor x2 :: Int) && 
-    (floor y1 :: Int) == (floor y2 :: Int)
 
 -- | Valida todos os critérios relativos à base
 validaBase :: Jogo -> Bool

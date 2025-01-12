@@ -17,6 +17,7 @@ module Tarefa2Spec (testesTarefa2) where
 import Test.HUnit
 import LI12425
 import Tarefa2
+--import Auxiliar
 
 -- | Função auxiliar para comparar portais
 -- Verifica posição e quantidade de ondas/inimigos

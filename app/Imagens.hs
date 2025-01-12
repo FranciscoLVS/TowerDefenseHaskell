@@ -42,7 +42,7 @@ loadGameImages :: IO GameImages
 loadGameImages = do
     putStrLn "Starting to load images..."
     
-    -- Towers
+    -- Torres
     putStrLn "Loading tower images..."
     fireTower <- loadBMP "assets/towers/fire_tower.bmp"
     let scaledFireTower = Scale (tamanhoCelula/64) (tamanhoCelula/64) fireTower
@@ -56,10 +56,19 @@ loadGameImages = do
     let scaledResinTower = Scale (tamanhoCelula/64) (tamanhoCelula/64) resinTower
     putStrLn "Loaded resin tower"
     
-    -- Enemies
+    -- Inimgos
     putStrLn "Loading enemy images..."
     basicEnemy <- loadBMP "assets/enemies/basic_enemy.bmp"
     let scaledBasicEnemy = Scale (tamanhoCelula/64) (tamanhoCelula/64) basicEnemy
+
+    fastEnemy <- loadBMP "assets/enemies/fast_enemy.bmp"
+    let scaledFastEnemy = Scale (tamanhoCelula/64) (tamanhoCelula/64) fastEnemy
+    
+    tankEnemy <- loadBMP "assets/enemies/tank_enemy.bmp"
+    let scaledTankEnemy = Scale (tamanhoCelula/64) (tamanhoCelula/64) tankEnemy
+    
+    eliteEnemy <- loadBMP "assets/enemies/elite_enemy.bmp"
+    let scaledEliteEnemy = Scale (tamanhoCelula/64) (tamanhoCelula/64) eliteEnemy
     
     frozenEnemy <- loadBMP "assets/enemies/frozen_enemy.bmp"
     let scaledFrozenEnemy = Scale (tamanhoCelula/64) (tamanhoCelula/64) frozenEnemy
@@ -68,7 +77,7 @@ loadGameImages = do
     let scaledBurningEnemy = Scale (tamanhoCelula/64) (tamanhoCelula/64) burningEnemy
     putStrLn "Loaded enemy images"
     
-    -- Terrain
+    -- Terreno
     putStrLn "Loading terrain images..."
     grass <- loadBMP "assets/terrain/grass.bmp"
     let scaledGrass = Scale (tamanhoCelula/64) (tamanhoCelula/64) grass
@@ -80,7 +89,7 @@ loadGameImages = do
     let scaledWater = Scale (tamanhoCelula/64) (tamanhoCelula/64) water
     putStrLn "Loaded terrain images"
     
-    -- Base and Portal
+    -- Base e Portal
     putStrLn "Loading base and portal images..."
     base <- loadBMP "assets/base.bmp"
     let scaledBase = Scale (tamanhoCelula/64) (tamanhoCelula/64) base
@@ -97,6 +106,9 @@ loadGameImages = do
         ],
         enemyImages = [
             ("basic", scaledBasicEnemy),
+            ("fast", scaledFastEnemy),
+            ("tank", scaledTankEnemy),
+            ("elite", scaledEliteEnemy),
             ("frozen", scaledFrozenEnemy),
             ("burning", scaledBurningEnemy)
         ],

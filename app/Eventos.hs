@@ -21,8 +21,9 @@ module Eventos where
 import Graphics.Gloss.Interface.Pure.Game
 import ImmutableTowers
 import LI12425
-import Tarefa1 (estaSobreTerreno, estaoSobrepostas)
+import Auxiliar
 import Common
+import Desenhar (getCurrentLevel)
 import Data.Maybe (listToMaybe)
 
 -- | Função principal de processamento de eventos
@@ -37,8 +38,10 @@ reageEventos event it = case event of
     -- Lidar com entradas do teclado
     EventKey key Down _ _ -> case key of
         -- controlos de estado do jogo
+        SpecialKey KeyTab -> handleEscape it --Deveria ser KeyEsc mas não funciona por causa de ser somente import Graphics.Gloss e não ter tbm Graphics.Gloss.Interface.Io.Game, por isso fica o tab
         SpecialKey KeyEnter -> handleEnter it
-        SpecialKey KeyEsc -> handleEscape it
+        SpecialKey KeyLeft -> handleLevelSelect (-1) it
+        SpecialKey KeyRight -> handleLevelSelect 1 it
         Char 'p' -> handlePause it
         Char 'r' -> handleRestart it
         
@@ -50,7 +53,7 @@ reageEventos event it = case event of
         
         -- Clique do rato para colocação de torres
         MouseButton LeftButton -> handleTowerPlacement it
-        
+    
         _ -> it
     
     -- Ignorar outros eventos
@@ -63,14 +66,36 @@ reageEventos event it = case event of
 -- * Vitória/Derrota -> Reinício
 handleEnter :: ImmutableTowers -> ImmutableTowers
 handleEnter it = case estado it of 
-    Menu -> it { estado = Jogando }
-    Pausa -> it { estado = Jogando }
+    Menu -> it { estado = Level 1 }
+    Level n -> if n `elem` niveisDesbloqueados it
+               then it { estado = Jogando, jogo = getJogoByLevel n }
+               else it
+    Vitoria -> unlockNextLevel it
     _ -> it
+
+handleLevelSelect :: Int -> ImmutableTowers -> ImmutableTowers
+handleLevelSelect nivel it = case estado it of
+    Level n -> it { estado = Level (bound (n + nivel)) }
+    _ -> it
+  where
+    bound n = max 1 (min 3 n)
+
+unlockNextLevel :: ImmutableTowers -> ImmutableTowers
+unlockNextLevel it = 
+    let currentLevel = getCurrentLevel (jogo it)
+        nextLevel = currentLevel + 1
+    in if nextLevel <= 3
+       then it { niveisDesbloqueados = nextLevel : niveisDesbloqueados it
+               , estado = Menu }
+       else it { estado = Menu }
+
 
 handleEscape :: ImmutableTowers -> ImmutableTowers
 handleEscape it = case estado it of
-    Jogando -> it { estado = Menu }
+    Jogando -> it { estado = Pausa }
     Pausa -> it { estado = Menu }
+    Level _ -> it { estado = Menu }
+    GameComplete -> it { estado = Menu }
     _ -> it
 
 handlePause :: ImmutableTowers -> ImmutableTowers
@@ -81,8 +106,8 @@ handlePause it = case estado it of
 
 handleRestart :: ImmutableTowers -> ImmutableTowers
 handleRestart it = case estado it of
-    Vitoria -> initialState
-    Derrota -> initialState
+    Jogando -> it { jogo = getJogoByLevel (getCurrentLevel $ jogo it) }
+    Derrota -> initialState { niveisDesbloqueados = niveisDesbloqueados it }
     _ -> it
 
 -- | Manipuladores de seleção de torres
@@ -109,47 +134,6 @@ handleSelectTowerByIndex it idx = case estado it of
            else it
     _ -> it
 
-
-{-
--- Add to Eventos.hs
-
--- | Debug helper to show grid position
-debugPosition :: Posicao -> String
-debugPosition (x,y) = "Grid: (" ++ show (floor x) ++ "," ++ show (floor y) ++ 
-                     ") Exact: (" ++ show x ++ "," ++ show y ++ ")"
-
-handleTowerPlacement :: ImmutableTowers -> ImmutableTowers
-handleTowerPlacement it@ImmutableTowers{estado = Jogando} = 
-    case selecao it of
-        Just (custo, torre) -> 
-            let screenPos = mousePos it
-                rawMapPos = screenToMap screenPos
-                mapPos = snapToGrid rawMapPos
-                mapa = mapaJogo $ jogo it
-                (x,y) = mapPos
-                isValidX = x >= 0 && x < fromIntegral (length (head mapa))
-                isValidY = y >= 0 && y < fromIntegral (length mapa)
-                gridX = floor x
-                gridY = floor y
-                isGrass = isValidX && isValidY && mapa !! gridY !! gridX == Relva
-                noOverlap = not $ any (\t -> estaoSobrepostas mapPos (posicaoTorre t)) 
-                                    (torresJogo $ jogo it)
-            in if isGrass && noOverlap
-               then if creditosBase (baseJogo $ jogo it) >= custo
-                    then placeTower (fromIntegral gridX + 0.5, fromIntegral gridY + 0.5) 
-                                  custo torre it
-                    else it { 
-                        errorMessage = Just "Créditos insuficientes!",
-                        errorTimer = 2.0
-                    }
-               else it { 
-                    errorMessage = Just $ "Posição inválida! " ++ debugPosition mapPos,
-                    errorTimer = 2.0
-               }
-        Nothing -> it
-handleTowerPlacement it = it
-
--}
 handleTowerPlacement :: ImmutableTowers -> ImmutableTowers
 handleTowerPlacement it@ImmutableTowers{estado = Jogando} = 
     case selecao it of
@@ -162,11 +146,11 @@ handleTowerPlacement it@ImmutableTowers{estado = Jogando} =
                then if creditosBase (baseJogo $ jogo it) >= custo
                     then placeTower mapPos custo torre it
                     else it { 
-                        errorMessage = Just "Créditos insuficientes!",
+                        errorMessage = Just "Creditos insuficientes!",
                         errorTimer = 2.0
                     }
                else it { 
-                    errorMessage = Just "Posição inválida!",
+                    errorMessage = Just "Posicao invalida!",
                     errorTimer = 2.0
                }
         Nothing -> it

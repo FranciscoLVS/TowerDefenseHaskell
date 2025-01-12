@@ -42,6 +42,7 @@ library
         Tarefa1
         Tarefa2
         Tarefa3
+        Auxiliar
 
     -- Modules included in this library but not exported.
     -- other-modules:

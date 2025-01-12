@@ -17,8 +17,7 @@ import ImmutableTowers
 import LI12425
 import Tarefa2 (terminouJogo, ganhouJogo)
 import Tarefa3 (atualizaJogo)
-
---import Debug.Trace (trace)
+import Desenhar (getCurrentLevel)
 
 -- | Função principal de atualização temporal
 -- Processa:
@@ -31,16 +30,25 @@ reageTempo t it = case estado it of
     Jogando -> 
         let jogoAtual = jogo it
             jogoAtualizado = atualizaJogo t jogoAtual
+            currentLevel = getCurrentLevel jogoAtual
             newState = if terminouJogo jogoAtualizado
                       then if ganhouJogo jogoAtualizado
-                           then Vitoria
+                           then if currentLevel < 3  
+                                then Level (currentLevel + 1)
+                                else GameComplete
                            else Derrota
                       else Jogando
             newErrorTimer = max 0 (errorTimer it - t)
             newErrorMessage = if newErrorTimer <= 0 then Nothing else errorMessage it
+            newNiveisDesbloqueados = if ganhouJogo jogoAtualizado && 
+                                       currentLevel + 1 <= 3 &&
+                                       not ((currentLevel + 1) `elem` niveisDesbloqueados it)
+                                    then (currentLevel + 1) : niveisDesbloqueados it
+                                    else niveisDesbloqueados it
         in it { jogo = jogoAtualizado
              , estado = newState
              , errorTimer = newErrorTimer
-             , errorMessage = newErrorMessage 
+             , errorMessage = newErrorMessage
+             , niveisDesbloqueados = newNiveisDesbloqueados
              }
     _ -> it

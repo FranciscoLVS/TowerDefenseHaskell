@@ -31,6 +31,7 @@ import qualified Imagens as I
 -- * Pausa
 -- * Vitória
 -- * Derrota
+-- * Seleção do nível
 desenha :: ImmutableTowers -> Picture
 desenha it = case estado it of
     Menu -> desenhaMenu
@@ -38,6 +39,8 @@ desenha it = case estado it of
     Pausa -> desenhaPausa it
     Vitoria -> desenhaVitoria
     Derrota -> desenhaDerrota
+    Level n -> desenhaLevel n (niveisDesbloqueados it)
+    GameComplete -> desenhaGameComplete
 
 -- | Renderização do estado de jogo ativo
 -- Combina todas as camadas visuais:
@@ -105,34 +108,23 @@ desenhaInimigoPorEstado inimigo
         maybe fallback id $ I.getImage "frozen" (I.enemyImages I.gameImages)
     | any ((== Fogo) . tipoProjetil) (projeteisInimigo inimigo) = 
         maybe fallback id $ I.getImage "burning" (I.enemyImages I.gameImages)
-    | otherwise = 
+    | vidaInimigo inimigo == 75 = -- Inimigo rápido
+        maybe fallback id $ I.getImage "fast" (I.enemyImages I.gameImages)
+    | vidaInimigo inimigo == 200 = --Inimigo tanque
+        maybe fallback id $ I.getImage "tank" (I.enemyImages I.gameImages)
+    | vidaInimigo inimigo == 150 = -- Inimigo elite
+        maybe fallback id $ I.getImage "elite" (I.enemyImages I.gameImages)
+    | otherwise = -- Inimigo básico
         maybe fallback id $ I.getImage "basic" (I.enemyImages I.gameImages)
   where
     fallback = Color red $ circleSolid (tamanhoCelula/3)
+
 
 desenhaPortal :: Portal -> Picture
 desenhaPortal portal = Translate x y $ I.portalImage I.gameImages
   where
     (x, y) = mapToScreen $ posicaoPortal portal
 
-desenhaDebug :: ImmutableTowers -> Picture
-desenhaDebug _ = Pictures
-    [ -- Draw grid
-      Color (makeColor 0.5 0.5 0.5 0.3) $ Pictures
-        [ Pictures [ Line [(x*64-512, -384), (x*64-512, 384)] | x <- [0..16] ]
-        , Pictures [ Line [(-512, y*64-384), (512, y*64-384)] | y <- [0..12] ]
-        ]
-    -- Draw coordinates
-    , Color red $ Pictures
-        [ Translate (x*64-512) (y*64-384) $ Scale 0.1 0.1 $ 
-          Text (show (x,y)) | x <- [0..16], y <- [0..12]
-        ]
-    ]
-
-desenhaErrorMessage :: Maybe String -> Picture
-desenhaErrorMessage Nothing = Blank
-desenhaErrorMessage (Just msg) = Translate (-400) (-300) $ 
-    Scale 0.2 0.2 $ Text msg
 
 -- | Renderização da interface
 -- Mostra informações do jogo:
@@ -149,24 +141,50 @@ desenhaInterface it = Pictures [
     ]
 
 desenhaVidaBase :: Base -> Picture
-desenhaVidaBase base = Translate (-400) 300 $ 
+desenhaVidaBase base = Translate (-900) 500 $ 
     Scale 0.2 0.2 $ Text $ "Vida: " ++ show (round (vidaBase base) :: Integer)
 
 desenhaCreditos :: Base -> Picture
-desenhaCreditos base = Translate (-400) 250 $ 
-    Scale 0.2 0.2 $ Text $ "Créditos: " ++ show (creditosBase base)
+desenhaCreditos base = Translate (-900) 450 $ 
+    Scale 0.2 0.2 $ Text $ "Creditos: " ++ show (creditosBase base)
 
 desenhaTorreSelecionada :: Maybe (Creditos, Torre) -> Picture
 desenhaTorreSelecionada Nothing = Blank
 desenhaTorreSelecionada (Just (custo, _)) = 
-    Translate (-400) 200 $ Scale 0.2 0.2 $ 
-    Text $ "Torre selecionada: " ++ show custo ++ " créditos"
+    Translate (-900) 400 $ Scale 0.2 0.2 $ 
+    Text $ "Torre selecionada: " ++ show custo ++ " creditos"
 
 desenhaMenu :: Picture
 desenhaMenu = Pictures [
     Translate (-200) 0 $ Scale 0.3 0.3 $ Text "Immutable Towers",
     Translate (-150) (-50) $ Scale 0.2 0.2 $ Text "Pressione ENTER para comecar"
     ]
+
+desenhaLevel :: Int -> [Int] -> Picture
+desenhaLevel selectedLevel unlockedLevels = Pictures [
+        Translate (-100) 100 $ Color black $ Scale 0.3 0.3 $ Text "Selecionar Nivel",
+        
+        Pictures [drawLevelButton n selectedLevel (n `elem` unlockedLevels) | n <- [1..3]],
+        
+        Translate (-150) (-50) $ Color black $ Scale 0.15 0.15 $ 
+            Text "Use as setas para selecionar, ENTER para começar"
+        ]
+  where
+    drawLevelButton n current unlocked = 
+        let xPos = fromIntegral (n-2) * 150
+            buttonColor = if not unlocked   
+                         then greyN 0.5
+                         else if n == current 
+                              then green
+                              else white
+            lockText = if not unlocked then "🔒" else show n
+        in Translate xPos 0 $ Color buttonColor $  
+           Pictures [
+               rectangleWire 100 40,
+               rectangleSolid 98 38,
+               Color black $ Translate (-20) (-8) $ Scale 0.15 0.15 $ 
+                   Text ("Nivel " ++ lockText)
+           ]
 
 desenhaPausa :: ImmutableTowers -> Picture
 desenhaPausa it = Pictures [
@@ -185,3 +203,22 @@ desenhaDerrota = Pictures [
     Translate (-150) 0 $ Scale 0.3 0.3 $ Text "DERROTA!",
     Translate (-200) (-50) $ Scale 0.2 0.2 $ Text "Pressione R para reiniciar"
     ]
+
+desenhaGameComplete :: Picture
+desenhaGameComplete = Pictures [
+    Translate (-200) 0 $ Scale 0.3 0.3 $ Text "Parabens! Jogo Completo!",
+    Translate (-150) (-50) $ Scale 0.2 0.2 $ Text "Pressione TAB para voltar ao menu"
+    ]
+
+desenhaErrorMessage :: Maybe String -> Picture
+desenhaErrorMessage Nothing = Blank
+desenhaErrorMessage (Just msg) = Translate 600 (-500) $ 
+    Scale 0.2 0.2 $ Text msg
+
+-- | Obtém o nível atual do jogo, seria mais fácil usar o eq para comparar diretamente mas teria de mudar no data para deriving Eq em quase tudo
+getCurrentLevel :: Jogo -> Int
+getCurrentLevel j
+    | length (portaisJogo j) == 2 && length (head $ mapaJogo j) == 12 = 1  -- Nível 1 tem 2 portais, largura do mapa 12
+    | length (portaisJogo j) == 2 && length (head $ mapaJogo j) == 14 = 2  -- Nível 2 tem 2 portais, largura do mapa 14
+    | length (portaisJogo j) == 3 && length (head $ mapaJogo j) == 16 = 3  -- Nível 3 tem 3 portais, largura do mapa 16
+    | otherwise = 1

@@ -21,8 +21,8 @@ Principais funcionalidades:
 module Tarefa3 where
 
 import LI12425
-import Tarefa2
-import Tarefa1
+import Auxiliar
+import Tarefa2(atingeInimigo)
 import Data.List 
 
 -- | Atualiza o estado do jogo após um intervalo de tempo
@@ -164,29 +164,47 @@ atualizaInimigo t inimigo mapa =
         projeteisInimigo = novosProjeteisAtivos
     }
 
--- | Encontra próximo movimento válido
+-- | Encontra o melhor caminho para a base a partir de uma posição 
 encontraCaminho :: Posicao -> Direcao -> Float -> Mapa -> (Posicao, Direcao)
 encontraCaminho pos dir dist mapa =
-    let tentaDirecao d = 
-            let (dx, dy) = case d of
-                    Norte -> (0, -dist)
-                    Sul -> (0, dist)
-                    Oeste -> (-dist, 0)
-                    Este -> (dist, 0)
-                novaPos = (fst pos + dx, snd pos + dy)
-            in if estaSobreTerreno novaPos mapa Terra
-               then (novaPos, d)
-               else (pos, dir)
-        
-        -- Tenta cada direção até encontrar uma válida
-        possiveisDirecoes = [dir, giraDireita dir, giraEsquerda dir]
-        tryDirections [] = (pos, dir)  -- Se nenhuma direção funcionar, fica parado
-        tryDirections (d:ds) = 
-            let (newPos, newDir) = tentaDirecao d
-            in if newPos == pos 
-               then tryDirections ds
-               else (newPos, newDir)
-    in tryDirections possiveisDirecoes
+    let possiveisDirecoes = [dir, giraDireita dir, giraEsquerda dir, giraContrario dir]
+        tentativas = map (tentaMovimento pos dist) possiveisDirecoes
+        validas = filter (validaMovimento mapa) tentativas
+    in case validas of 
+        [] -> (pos, dir)  -- Se bloqueado, mantém posição
+        xs -> escolheMelhorMovimento mapa pos (11.5, 4.5) xs
+  where
+    tentaMovimento :: Posicao -> Float -> Direcao -> (Posicao, Direcao)
+    tentaMovimento (x, y) d dir' = case dir' of
+        Norte -> ((x, y - d), dir')
+        Sul -> ((x, y + d), dir')
+        Este -> ((x + d, y), dir')
+        Oeste -> ((x - d, y), dir')
+
+    validaMovimento :: Mapa -> (Posicao, Direcao) -> Bool
+    validaMovimento m (p, _) = estaSobreTerreno p m Terra
+
+    escolheMelhorMovimento :: Mapa -> Posicao -> Posicao -> [(Posicao, Direcao)] -> (Posicao, Direcao)
+    escolheMelhorMovimento _ pAtual pBase movimentos =  -- Escolhe o movimento com menor custo
+        let scores = [(avaliaMovimento pAtual p pBase d, (p,d)) | (p,d) <- movimentos]
+            melhorMov = snd $ head $ sortBy (\(s1,_) (s2,_) -> compare s1 s2) scores
+        in melhorMov
+
+    avaliaMovimento :: Posicao -> Posicao -> Posicao -> Direcao -> Float
+    avaliaMovimento (xa,ya) (x,y) (xb,yb) d =
+        let distBase = sqrt ((xb-x)^(2::Int) + (yb-y)^(2::Int))  -- Distância até a base
+            distAtual = sqrt ((x-xa)^(2::Int) + (y-ya)^(2::Int))  -- Distância do movimento
+            dirPenalty = case d of                   -- Penalidade por mudança de direção
+                _ | d == dir -> 0
+                _ | d == giraContrario dir -> 2
+                _ -> 1
+        in distBase + (dirPenalty * distAtual)
+-- | Gira 180 graus (direção oposta)
+giraContrario :: Direcao -> Direcao
+giraContrario Norte = Sul
+giraContrario Sul = Norte
+giraContrario Este = Oeste
+giraContrario Oeste = Este
 
 -- | Gira 90 graus à direita
 giraDireita :: Direcao -> Direcao

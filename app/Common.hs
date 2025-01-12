@@ -11,7 +11,6 @@ Este módulo contém definições e funções comuns utilizadas em todo o jogo:
 
 module Common where
 
---import Graphics.Gloss
 
 -- | Constantes de dimensão
 -- | Tamanho de cada célula do mapa em píxeis

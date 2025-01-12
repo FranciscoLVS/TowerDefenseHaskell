@@ -20,13 +20,7 @@ Principais funcionalidades:
 module Tarefa2 where
 
 import LI12425
-
--- | Calcula a distância entre duas posições
--- Exemplo:
--- >>> distancia (0,0) (3,4)
--- 5.0
-distancia :: Posicao -> Posicao -> Float
-distancia (x1, y1) (x2, y2) = sqrt ((x2 - x1) ** 2 + (y2 - y1) ** 2)
+import Auxiliar
 
 -- | Filtra os inimigos que estão dentro do alcance de uma torre
 -- Utiliza a função distancia para verificar se cada inimigo está

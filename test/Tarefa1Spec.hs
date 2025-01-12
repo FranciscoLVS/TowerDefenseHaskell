@@ -17,6 +17,7 @@ module Tarefa1Spec (testesTarefa1) where
 import Test.HUnit
 import LI12425
 import Tarefa1
+import Auxiliar
 
 -- | Mapa de teste com vários tipos de terreno
 mapaTest :: Mapa

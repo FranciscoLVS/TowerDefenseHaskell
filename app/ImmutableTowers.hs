@@ -21,10 +21,10 @@ module ImmutableTowers where
 import LI12425
 
 -- | Estados possíveis do jogo
-data GameState = Menu | Jogando | Pausa | Vitoria | Derrota
+data GameState = Menu | Jogando | Pausa | Vitoria | Derrota | Level Int | GameComplete
     deriving (Eq, Show)
 
--- | Contêiner principal do jogo
+-- | Struct principal do jogo
 -- Mantém todo o estado global:
 -- * Estado atual (menu, jogando, etc)
 -- * Estado do jogo (base, torres, etc)
@@ -36,8 +36,10 @@ data ImmutableTowers = ImmutableTowers {
     mousePos :: (Float, Float),
     errorMessage :: Maybe String,
     errorTimer :: Float,
-    fps :: Float
-}
+    fps :: Float,
+    niveisDesbloqueados :: [Int] 
+}  
+
 -- | Estado inicial do jogo
 -- Define configuração padrão para:
 -- * Estado (menu)
@@ -46,12 +48,13 @@ data ImmutableTowers = ImmutableTowers {
 initialState :: ImmutableTowers
 initialState = ImmutableTowers {
     estado = Menu,
-    jogo = jogoInicial,
+    jogo = jogoInicial3,
     selecao = Nothing,
     mousePos = (0, 0),
     errorMessage = Nothing,
     errorTimer = 0,
-    fps = 0
+    fps = 0,
+    niveisDesbloqueados = [1]
 }
 
 -- | Configuração inicial do jogo
@@ -60,19 +63,40 @@ initialState = ImmutableTowers {
 -- * Portais iniciais
 -- * Mapa padrão
 -- * Loja de torres
-jogoInicial :: Jogo
-jogoInicial = Jogo {
-    baseJogo = Base 10000 (11.5, 4.5) 7500,  -- Créditos iniciais 
-    portaisJogo = [portalInicial1, portalInicial2],
+jogoInicial1 :: Jogo
+jogoInicial1 = Jogo {
+    baseJogo = Base 10 (10.5, 4.5) 7500, 
+    portaisJogo = [portalInicial1_1, portalInicial1_2],
     torresJogo = [],
-    mapaJogo = mapaInicial,
+    mapaJogo = mapaInicial1,
+    inimigosJogo = [],
+    lojaJogo = lojaInicial
+}
+
+
+jogoInicial2 :: Jogo
+jogoInicial2 = Jogo {
+    baseJogo = Base 10000 (12.5, 5.5) 7500,
+    portaisJogo = [portalInicial2_1, portalInicial2_2],
+    torresJogo = [],
+    mapaJogo = mapaInicial2,
+    inimigosJogo = [],
+    lojaJogo = lojaInicial
+}
+
+jogoInicial3 :: Jogo
+jogoInicial3 = Jogo {
+    baseJogo = Base 10000 (14.5, 5.5) 7500, 
+    portaisJogo = [portalInicial3, portalInicial4, portalInicial5],
+    torresJogo = [],
+    mapaJogo = mapaInicial3,
     inimigosJogo = [],
     lojaJogo = lojaInicial
 }
 
 -- | Mapa inicial com caminhos de Terra claros
-mapaInicial :: Mapa
-mapaInicial =
+mapaInicial1:: Mapa
+mapaInicial1 =
     [ [Relva, Relva, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Relva],
       [Relva, Relva, Terra, Relva, Relva, Relva, Relva, Relva, Relva, Relva, Terra, Relva],
       [Relva, Relva, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Relva],
@@ -84,28 +108,100 @@ mapaInicial =
       [Relva, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Relva]
     ]
 
--- | Base posicionada em um tile de Terra
-baseInicial :: Base
-baseInicial = Base 100 (11.5, 4.5) 100  -- Posição atualizada para estar em Terra
+-- | Mapa um pouco mais complexo que o mapa inicial
+mapaInicial2 :: Mapa
+mapaInicial2 =
+    [ [Relva, Relva, Terra, Terra, Terra, Terra, Terra, Agua, Terra, Terra, Terra, Terra, Relva, Relva],
+      [Terra, Terra, Terra, Relva, Relva, Relva, Terra, Agua, Terra, Relva, Relva, Terra, Terra, Terra],
+      [Relva, Relva, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Relva, Relva],
+      [Relva, Relva, Relva, Relva, Relva, Agua, Agua, Relva, Relva, Terra, Terra, Terra, Terra, Terra],
+      [Terra, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Relva, Relva, Relva, Terra],
+      [Relva, Relva, Relva, Relva, Terra, Agua, Agua, Terra, Relva, Terra, Terra, Terra, Terra, Terra],
+      [Terra, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Relva, Relva, Relva],
+      [Relva, Relva, Terra, Terra, Terra, Relva, Relva, Relva, Relva, Terra, Terra, Terra, Terra, Terra],
+      [Terra, Terra, Terra, Relva, Terra, Terra, Terra, Terra, Terra, Terra, Relva, Relva, Relva, Terra],
+      [Relva, Relva, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Terra]
+    ]
+
+-- | Último mapa mais complexo e com caminhos de terra 
+mapaInicial3 :: Mapa
+mapaInicial3 =
+    [ [Relva, Relva, Terra, Relva, Relva, Terra, Relva, Agua, Agua, Relva, Terra, Relva, Relva, Relva, Relva, Relva],
+      [Terra, Terra, Terra, Relva, Relva, Terra, Relva, Agua, Agua, Relva, Terra, Terra, Terra, Terra, Terra, Terra],
+      [Relva, Relva, Terra, Relva, Relva, Terra, Relva, Terra, Terra, Relva, Relva, Relva, Relva, Relva, Relva, Terra],
+      [Relva, Agua, Terra, Terra, Terra, Terra, Relva, Terra, Relva, Relva, Terra, Terra, Terra, Terra, Terra, Terra],
+      [Relva, Agua, Relva, Relva, Relva, Terra, Relva, Terra, Relva, Relva, Terra, Relva, Relva, Relva, Relva, Relva],
+      [Terra, Terra, Terra, Terra, Terra, Terra, Relva, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Terra],
+      [Relva, Agua, Relva, Relva, Relva, Terra, Relva, Relva, Relva, Relva, Terra, Relva, Relva, Relva, Relva, Relva],
+      [Relva, Agua, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Terra],
+      [Relva, Agua, Terra, Relva, Relva, Relva, Relva, Relva, Relva, Relva, Terra, Relva, Relva, Relva, Relva, Relva],
+      [Relva, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Terra],
+      [Relva, Relva, Relva, Relva, Relva, Relva, Relva, Relva, Relva, Relva, Terra, Relva, Relva, Relva, Relva, Relva],
+      [Terra, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Terra, Relva, Relva, Relva, Relva, Relva]
+    ]
 
 -- | Portais posicionados em tiles de Terra no início dos caminhos
-portalInicial1 :: Portal
-portalInicial1 = Portal (0.5, 4.5) [onda1, onda2]  -- Atualizado para coincidir com o caminho de Terra
+-- Mapa 1
+portalInicial1_1 :: Portal
+portalInicial1_1 = Portal (2.5, 0.5) [ondaMap1_1, ondaMap1_2]
 
-portalInicial2 :: Portal
-portalInicial2 = Portal (2.5, 0.5) [onda3, onda4]  -- Atualizado para coincidir com o caminho de Terra
+portalInicial1_2 :: Portal
+portalInicial1_2 = Portal (1.5, 4.5) [ondaMap1_1, ondaMap1_2]
 
--- Inimigos mais fortes com melhores estatísticas
-inimigoBasico :: Inimigo
-inimigoBasico = Inimigo (0.5, 4.5) Este 120 1.2 15 15 []  -- Mais HP, mais rápido, mais dano
 
-inimigoForte :: Inimigo
-inimigoForte = Inimigo (2.5, 0.5) Sul 180 1.0 20 20 []  -- Muito mais HP, mais dano
+-- Mapa 2
+portalInicial2_1 :: Portal
+portalInicial2_1 = Portal (2.5, 0.5) [ondaMap2_1, ondaMap2_2, ondaMap2_3]
+
+portalInicial2_2 :: Portal
+portalInicial2_2 = Portal (1.5, 8.5) [ondaMap2_1, ondaMap2_2, ondaMap2_3]
+
+-- Mapa 3
+portalInicial3 :: Portal
+portalInicial3 = Portal (0.5, 11.5) [ondaMap3_1, ondaMap3_2, ondaMap3_3, ondaMap3_4]
+
+portalInicial4 :: Portal
+portalInicial4 = Portal (0.5, 1.5) [ondaMap3_1, ondaMap3_2, ondaMap3_3, ondaMap3_4]
+
+portalInicial5 :: Portal
+portalInicial5 = Portal (0.5, 5.5) [ondaMap3_1, ondaMap3_2, ondaMap3_3, ondaMap3_4]
+
+-- | Inimigos padrão, com vida e velocidade diferentes,inimigo Rapido, Tanque e Elite
+inimigoPadrao :: Inimigo
+inimigoPadrao = Inimigo {
+    vidaInimigo = 100,
+    posicaoInimigo = (0.5, 11.5),
+    velocidadeInimigo = 1.0,
+    direcaoInimigo = Este,
+    ataqueInimigo = 10.0,
+    butimInimigo = 25,
+    projeteisInimigo = []
+}
+
+inimigoRapido :: Inimigo
+inimigoRapido = inimigoPadrao {
+    vidaInimigo = 75,
+    velocidadeInimigo = 1.5,
+    ataqueInimigo = 8.0,
+    butimInimigo = 35
+}
+
+inimigoTanque :: Inimigo
+inimigoTanque = inimigoPadrao {
+    vidaInimigo = 200,
+    velocidadeInimigo = 0.7,
+    ataqueInimigo = 15.0,
+    butimInimigo = 50
+}
 
 inimigoElite :: Inimigo
-inimigoElite = Inimigo (0.5, 4.5) Este 250 0.8 25 25 []  -- Unidade tanque
-
--- Restante do código permanece o mesmo
+inimigoElite = inimigoPadrao {
+    vidaInimigo = 150,
+    velocidadeInimigo = 1.2,
+    ataqueInimigo = 20.0,
+    butimInimigo = 75
+}
+    
 lojaInicial :: Loja
 lojaInicial = 
     [ (50, torreFogo)
@@ -151,6 +247,7 @@ torreResina = Torre
     , projetilTorre = Projetil Resina (Finita 4)
     }
 
+
 -- | Ondas de inimigos
 -- Progressão de dificuldade:
 -- * Onda 1: Inimigos básicos
@@ -159,41 +256,95 @@ torreResina = Torre
 -- * Onda 4: Inimigos de elite
 
 -- Ondas mais rápidas com mais inimigos
-onda1 :: Onda
-onda1 = Onda {
-    inimigosOnda = [inimigoBasico { posicaoInimigo = (0.5, 4.5) }, 
-                    inimigoBasico { posicaoInimigo = (0.5, 4.5) },
-                    inimigoBasico { posicaoInimigo = (0.5, 4.5) }],  -- Adicionado inimigo extra
-    cicloOnda = 1.5,  -- Reduzido de 2.0
+ondaMap1_1 :: Onda
+ondaMap1_1 = Onda {
+    inimigosOnda = replicate 3 inimigoPadrao { posicaoInimigo = (2.5, 0.5) } ++
+                   replicate 2 inimigoPadrao { posicaoInimigo = (1.5, 4.5) },
+    cicloOnda = 2.0,
     tempoOnda = 0,
     entradaOnda = 0
 }
 
-onda2 :: Onda
-onda2 = Onda {
-    inimigosOnda = [inimigoForte { posicaoInimigo = (0.5, 4.5) }, 
-                    inimigoForte { posicaoInimigo = (0.5, 4.5) },
-                    inimigoBasico { posicaoInimigo = (0.5, 4.5) }],
-    cicloOnda = 2.0,  -- Reduzido de 3.0
+ondaMap1_2 :: Onda
+ondaMap1_2 = Onda {
+    inimigosOnda = [inimigoRapido { posicaoInimigo = (2.5, 0.5) },
+                    inimigoTanque { posicaoInimigo = (1.5, 4.5) }],
+    cicloOnda = 3.0,
     tempoOnda = 0,
-    entradaOnda = 8   -- Segunda onda mais cedo
+    entradaOnda = 15
 }
 
--- Adicionar mais duas ondas para um jogo mais longo
-onda3 :: Onda
-onda3 = Onda {
-    inimigosOnda = [inimigoForte { posicaoInimigo = (2.5, 0.5) }, 
-                    inimigoBasico { posicaoInimigo = (2.5, 0.5) }],
+
+ondaMap2_1 :: Onda
+ondaMap2_1 = Onda {
+    inimigosOnda = replicate 3 inimigoPadrao { posicaoInimigo = (2.5, 0.5) } ++
+                   replicate 3 inimigoPadrao { posicaoInimigo = (1.5, 8.5) },
+    cicloOnda = 2.0,
+    tempoOnda = 0,
+    entradaOnda = 0
+}
+
+ondaMap2_2 :: Onda
+ondaMap2_2 = Onda {
+    inimigosOnda = replicate 2 inimigoRapido { posicaoInimigo = (2.5, 0.5) } ++
+                   replicate 2 inimigoRapido { posicaoInimigo = (1.5, 8.5) },
     cicloOnda = 2.5,
     tempoOnda = 0,
-    entradaOnda = 20
+    entradaOnda = 15
 }
 
-onda4 :: Onda
-onda4 = Onda {
-    inimigosOnda = [inimigoElite { posicaoInimigo = (2.5, 0.5) }, 
-                    inimigoElite { posicaoInimigo = (2.5, 0.5) }],
-    cicloOnda = 4.0,
+ondaMap2_3 :: Onda
+ondaMap2_3 = Onda {
+    inimigosOnda = [inimigoTanque { posicaoInimigo = (2.5, 0.5) },
+                    inimigoElite { posicaoInimigo = (1.5, 8.5) }],
+    cicloOnda = 3.0,
     tempoOnda = 0,
     entradaOnda = 30
 }
+
+ondaMap3_1 :: Onda
+ondaMap3_1 = Onda {
+    inimigosOnda = replicate 3 inimigoPadrao { posicaoInimigo = (0.5, 11.5) } ++
+                   replicate 3 inimigoPadrao { posicaoInimigo = (0.5, 1.5) } ++
+                   replicate 2 inimigoPadrao { posicaoInimigo = (0.5, 5.5) },
+    cicloOnda = 2.0,
+    tempoOnda = 0,
+    entradaOnda = 0
+}
+
+ondaMap3_2 :: Onda
+ondaMap3_2 = Onda {
+    inimigosOnda = replicate 2 inimigoRapido { posicaoInimigo = (0.5, 11.5) } ++
+                   replicate 2 inimigoRapido { posicaoInimigo = (0.5, 1.5) } ++
+                   replicate 2 inimigoRapido { posicaoInimigo = (0.5, 5.5) },
+    cicloOnda = 2.5,
+    tempoOnda = 0,
+    entradaOnda = 35 
+}
+
+ondaMap3_3 :: Onda
+ondaMap3_3 = Onda {
+    inimigosOnda = replicate 2 inimigoTanque { posicaoInimigo = (0.5, 11.5) } ++
+                   replicate 1 inimigoTanque { posicaoInimigo = (0.5, 1.5) } ++
+                   replicate 1 inimigoTanque { posicaoInimigo = (0.5, 5.5) },
+    cicloOnda = 3.0,
+    tempoOnda = 0,
+    entradaOnda = 65  
+}
+
+ondaMap3_4 :: Onda
+ondaMap3_4 = Onda {
+    inimigosOnda = [inimigoElite { posicaoInimigo = (0.5, 11.5) },
+                    inimigoElite { posicaoInimigo = (0.5, 1.5) },
+                    inimigoElite { posicaoInimigo = (0.5, 5.5) }],
+    cicloOnda = 4.0,
+    tempoOnda = 0,
+    entradaOnda = 90  
+}
+
+-- | Seleciona o jogo baseado no nível
+getJogoByLevel :: Int -> Jogo
+getJogoByLevel 1 = jogoInicial1
+getJogoByLevel 2 = jogoInicial2
+getJogoByLevel 3 = jogoInicial3
+getJogoByLevel _ = jogoInicial1
