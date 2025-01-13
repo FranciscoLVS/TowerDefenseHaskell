@@ -18,7 +18,6 @@ module Tarefa3Spec (testesTarefa3) where
 import Test.HUnit
 import LI12425
 import Tarefa3
---import Auxiliar
 
 -- | Configuração de dados de teste com um mapa simples 3x3 contendo todos os tipos de terreno
 mapaTest :: Mapa

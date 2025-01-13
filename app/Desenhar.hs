@@ -49,6 +49,7 @@ desenha it = case estado it of
 -- * Interface do utilizador
 desenhaJogo :: ImmutableTowers -> Picture
 desenhaJogo it = Pictures [
+    I.gameBackground I.gameImages,
     desenhaMapa (mapaJogo $ jogo it),
     desenhaBase (baseJogo $ jogo it),
     Pictures $ map desenhaTorre (torresJogo $ jogo it),
@@ -156,6 +157,7 @@ desenhaTorreSelecionada (Just (custo, _)) =
 
 desenhaMenu :: Picture
 desenhaMenu = Pictures [
+    I.menuBackground I.gameImages,
     Translate (-200) 0 $ Scale 0.3 0.3 $ Text "Immutable Towers",
     Translate (-150) (-50) $ Scale 0.2 0.2 $ Text "Pressione ENTER para comecar"
     ]

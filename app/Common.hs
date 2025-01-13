@@ -51,9 +51,9 @@ mapToScreen (x, y) =
 -- | (1.0, 1.0)
 screenToMap :: (Float, Float) -> (Float, Float)
 screenToMap (x, y) = 
-    ( (x + offsetX) / tamanhoCelula
-    , (y + offsetY) / tamanhoCelula
-    )
+    let gridX = (x + offsetX) / tamanhoCelula
+        gridY = (y + offsetY) / tamanhoCelula
+    in (gridX, gridY)
 
 -- | Ajusta uma posição para o centro da célula mais próxima
 -- | Exemplo:
@@ -61,6 +61,5 @@ screenToMap (x, y) =
 -- | (1.5, 1.5)
 snapToGrid :: (Float, Float) -> (Float, Float)
 snapToGrid (x, y) = 
-    let roundToGrid :: Float -> Float
-        roundToGrid n = fromIntegral (round n :: Int) + 0.5
+    let roundToGrid n = fromIntegral (floor n :: Integer) + 0.5
     in (roundToGrid x, roundToGrid y)

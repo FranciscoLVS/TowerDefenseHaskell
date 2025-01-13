@@ -29,7 +29,9 @@ data GameImages = GameImages {
     enemyImages :: [(String, Picture)],     -- ^ Sprites dos inimigos
     terrainImages :: [(String, Picture)],   -- ^ Texturas de terreno
     baseImage :: Picture,                   -- ^ Sprite da base
-    portalImage :: Picture                  -- ^ Sprite do portal
+    portalImage :: Picture,                 -- ^ Sprite do portal
+    menuBackground :: Picture,              -- ^ Imagem de fundo do menu
+    gameBackground :: Picture               -- ^ Imagem de fundo do jogo
 }
 
 -- | Carrega todas as imagens do jogo
@@ -38,26 +40,27 @@ data GameImages = GameImages {
 -- 2. Carrega inimigos (básico, congelado, queimando)
 -- 3. Carrega terrenos (relva, terra, água)
 -- 4. Carrega base e portal
+-- 5. Carrega imagens do background para o menu e para o jogo
 loadGameImages :: IO GameImages
 loadGameImages = do
-    putStrLn "Starting to load images..."
+    --putStrLn "Starting to load images..."
     
     -- Torres
-    putStrLn "Loading tower images..."
+    --putStrLn "Loading tower images..."
     fireTower <- loadBMP "assets/towers/fire_tower.bmp"
     let scaledFireTower = Scale (tamanhoCelula/64) (tamanhoCelula/64) fireTower
-    putStrLn "Loaded fire tower"
+    --putStrLn "Loaded fire tower"
     
     iceTower <- loadBMP "assets/towers/ice_tower.bmp"
     let scaledIceTower = Scale (tamanhoCelula/64) (tamanhoCelula/64) iceTower
-    putStrLn "Loaded ice tower"
+    --putStrLn "Loaded ice tower"
     
     resinTower <- loadBMP "assets/towers/resin_tower.bmp"
     let scaledResinTower = Scale (tamanhoCelula/64) (tamanhoCelula/64) resinTower
-    putStrLn "Loaded resin tower"
+    --putStrLn "Loaded resin tower"
     
     -- Inimgos
-    putStrLn "Loading enemy images..."
+    --putStrLn "Loading enemy images..."
     basicEnemy <- loadBMP "assets/enemies/basic_enemy.bmp"
     let scaledBasicEnemy = Scale (tamanhoCelula/64) (tamanhoCelula/64) basicEnemy
 
@@ -75,10 +78,10 @@ loadGameImages = do
     
     burningEnemy <- loadBMP "assets/enemies/burning_enemy.bmp"
     let scaledBurningEnemy = Scale (tamanhoCelula/64) (tamanhoCelula/64) burningEnemy
-    putStrLn "Loaded enemy images"
+    --putStrLn "Loaded enemy images"
     
     -- Terreno
-    putStrLn "Loading terrain images..."
+    --putStrLn "Loading terrain images..."
     grass <- loadBMP "assets/terrain/grass.bmp"
     let scaledGrass = Scale (tamanhoCelula/64) (tamanhoCelula/64) grass
     
@@ -87,16 +90,20 @@ loadGameImages = do
     
     water <- loadBMP "assets/terrain/water.bmp"
     let scaledWater = Scale (tamanhoCelula/64) (tamanhoCelula/64) water
-    putStrLn "Loaded terrain images"
+    --putStrLn "Loaded terrain images"
     
     -- Base e Portal
-    putStrLn "Loading base and portal images..."
+    --putStrLn "Loading base and portal images..."
     base <- loadBMP "assets/base.bmp"
     let scaledBase = Scale (tamanhoCelula/64) (tamanhoCelula/64) base
     
     portal <- loadBMP "assets/portal.bmp"
     let scaledPortal = Scale (tamanhoCelula/64) (tamanhoCelula/64) portal
-    putStrLn "Loaded base and portal"
+    --putStrLn "Loaded base and portal"
+
+    -- Backgrounds
+    menuBg <- loadBMP "assets/backgrounds/menu_bg.bmp"
+    gameBg <- loadBMP "assets/backgrounds/game_bg.bmp"
     
     return GameImages {
         towerImages = [
@@ -118,7 +125,9 @@ loadGameImages = do
             ("water", scaledWater)
         ],
         baseImage = scaledBase,
-        portalImage = scaledPortal
+        portalImage = scaledPortal,
+        menuBackground = menuBg,
+        gameBackground = gameBg
     }
 
 -- | Imagens globais do jogo (carregadas uma única vez)
