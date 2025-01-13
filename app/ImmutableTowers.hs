@@ -65,7 +65,7 @@ initialState = ImmutableTowers {
 -- * Loja de torres
 jogoInicial1 :: Jogo
 jogoInicial1 = Jogo {
-    baseJogo = Base 10 (10.5, 4.5) 7500, 
+    baseJogo = Base 100 (10.5, 4.5) 7500, 
     portaisJogo = [portalInicial1_1, portalInicial1_2],
     torresJogo = [],
     mapaJogo = mapaInicial1,
