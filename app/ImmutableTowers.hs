@@ -171,7 +171,7 @@ inimigoPadrao :: Inimigo
 inimigoPadrao = Inimigo {
     vidaInimigo = 100,
     posicaoInimigo = (0.5, 11.5),
-    velocidadeInimigo = 1.0,
+    velocidadeInimigo = 5.0,
     direcaoInimigo = Este,
     ataqueInimigo = 10.0,
     butimInimigo = 25,

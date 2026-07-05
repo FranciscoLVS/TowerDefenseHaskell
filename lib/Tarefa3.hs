@@ -234,7 +234,7 @@ atualizaProjeteis t = filter projetilAtivo . map (atualizaDuracao t)
         Infinita -> True
         Finita d -> d > 0
    
-
+--distancia manhhatan
 -- | Calcula a velocidade efetiva do inimigo considerando efeitos ativos
 -- * Gelo: Velocidade = 0
 -- * Resina: Velocidade reduzida em 50%
